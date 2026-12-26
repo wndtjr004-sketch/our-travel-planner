@@ -1070,7 +1070,7 @@ function fail(e){if(e?.code==='invalid_argument'){S.canWrite=false;render();toas
 
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click',async e=>{
-  if(e.target.closest('[data-stop]'))return;
+  if(e.target.closest('[data-stop="1"]'))return;
   const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT'||el.type==='checkbox')return;
   const a=el.dataset.act,id=el.dataset.id;
   if(a==='tab'){S.tab=el.dataset.k;if(el.dataset.bk)S.bk=el.dataset.bk;if(S.tab==='places'&&el.closest('.sec'))S.cat='미정';setHash();render();scrollTo(0,0)}
@@ -1099,7 +1099,7 @@ document.addEventListener('click',async e=>{
   else if(a==='fixLoc')placeSheet(S.places.find(p=>p.id===id),true);
   else if(a==='help')helpSheet();
   else if(a==='near')nearSheet();
-  else if(a==='unday')patch('places',id,{day:''});
+  else if(a==='unday'){const p=S.places.find(x=>x.id===id);await patch('places',id,{day:''});toast(`${p?.name||'장소'}을(를) 이날 일정에서 뺐어요`)}
   else if(a==='geo'){el.disabled=true;el.textContent='찾는 중…';const col=el.dataset.col;await geocode(col,id,S[col].find(x=>x.id===id))}
   else if(a==='geoAll'){el.disabled=true;for(const p of S.places.filter(p=>!hasXY(p)))await geocode('places',p.id,p)}
   else if(a==='fab'){if(S.tab==='places')placeSheet();else if(S.tab==='plan')pickSheet();else if(S.tab==='book')S.bk==='stays'?bookingSheet('stays'):bookingSheet('transport')}
@@ -1187,7 +1187,7 @@ async function setDayOrder(day,ids){
 let drag=null;
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag]');if(!h||e.button>0)return;
   const el=h.closest('[data-stop]');if(!el)return;e.preventDefault();
-  const list=[...document.querySelectorAll('[data-stop]')];
+  const list=[...document.querySelectorAll('.stop[data-stop]')];
   drag={id:h.dataset.drag,el,list,ids:list.map(x=>x.dataset.stop),y0:e.clientY,sy0:scrollY,idx:list.indexOf(el),line:document.createElement('div')};
   drag.line.className='dropline';S.dragging=true;el.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(_){}
   try{navigator.vibrate?.(15)}catch(_){}
